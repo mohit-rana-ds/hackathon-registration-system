@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hackathon Admin</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --border: #dde4f0;
+      --text: #1a2440;
+      --muted: #64748b;
+      --accent: #5d6de0;
+      --shadow: 0 20px 40px rgba(62, 88, 153, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px 18px;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #eef2ff 0%, var(--bg) 100%);
+      color: var(--text);
+    }
+
+    .page {
+      width: min(100%, 980px);
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.8rem, 3vw, 2.2rem);
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .team-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .team-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 18px;
+    }
+
+    .team-card h2,
+    .team-card h3 {
+      margin: 0;
+    }
+
+    .meta {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+    }
+
+    .person-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .person-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: #f8faff;
+      display: grid;
+      gap: 6px;
+    }
+
+    .person-role {
+      color: var(--accent);
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .resume-link {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .resume-link:hover {
+      text-decoration: underline;
+    }
+
+    .empty,
+    .error {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .error {
+      color: #b42318;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="header">
+      <h1>Registered Teams</h1>
+      <p class="subtitle">This dashboard reads the same team documents saved in MongoDB and shows the leader plus all registered members.</p>
+    </section>
+
+    <section id="teams" class="team-list"></section>
+  </main>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:5000";
+    const teamsContainer = document.getElementById("teams");
+
+    function formatDate(value) {
+      if (!value) {
+        return "N/A";
+      }
+
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+    }
+
+    function personCard(person, role) {
+      const resumeUrl = person.resume && person.resume.url ? `${API_BASE}${person.resume.url}` : "";
+      const resumeMarkup = resumeUrl
+        ? `<a class="resume-link" href="${resumeUrl}" target="_blank" rel="noreferrer">Open Resume</a>`
+        : '<span>Resume: Not available in this record</span>';
+
+      return `
+        <article class="person-card">
+          <span class="person-role">${role}</span>
+          <strong>${person.name}</strong>
+          <span>UID: ${person.uid}</span>
+          <span>Stream: ${person.stream}</span>
+          ${resumeMarkup}
+        </article>
+      `;
+    }
+
+    async function loadTeams() {
+      try {
+        const response = await fetch(`${API_BASE}/teams`);
+        const teams = await response.json();
+
+        if (!response.ok) {
+          throw new Error(teams.error || "Unable to load registrations.");
+        }
+
+        if (!teams.length) {
+          teamsContainer.innerHTML = '<div class="empty">No registrations yet. Submit a team from the form and it will appear here.</div>';
+          return;
+        }
+
+        teamsContainer.innerHTML = teams.map((team) => `
+          <article class="team-card">
+            <div>
+              <h2>${team.team_name || team.team || "Untitled Team"}</h2>
+              <div class="meta">
+                <span><strong>Project:</strong> ${team.project_title || team.idea || "N/A"}</span>
+                <span><strong>Team Size:</strong> ${team.team_size || ((team.members || []).length + (team.leader ? 1 : 0))}</span>
+                <span><strong>Other Members:</strong> ${(team.members || []).length || team.member_count || 0}</span>
+                <span><strong>Submitted:</strong> ${formatDate(team.created_at)}</span>
+              </div>
+            </div>
+            <div class="person-grid">
+              ${team.leader ? personCard(team.leader, "Leader") : ""}
+              ${(team.members || []).map((member, index) => personCard(member, `Member ${index + 1}`)).join("")}
+            </div>
+          </article>
+        `).join("");
+      } catch (error) {
+        teamsContainer.innerHTML = `<div class="error">${error.message}</div>`;
+      }
+    }
+
+    loadTeams();
+  </script>
+</body>
+</html>

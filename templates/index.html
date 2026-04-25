@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hackathon Registration</title>
+  <style>
+    :root {
+      --bg-start: #5d6de0;
+      --bg-end: #8f58c9;
+      --card-bg: rgba(120, 103, 207, 0.82);
+      --panel-bg: rgba(255, 255, 255, 0.12);
+      --input-bg: #ffffff;
+      --text-main: #ffffff;
+      --text-soft: rgba(255, 255, 255, 0.78);
+      --accent: #ff9f1a;
+      --accent-hover: #ffb347;
+      --submit: #11b69d;
+      --submit-hover: #12c2a8;
+      --shadow: 0 28px 60px rgba(35, 22, 87, 0.3);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at top left, rgba(255, 255, 255, 0.18), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(255, 198, 87, 0.12), transparent 22%),
+        linear-gradient(120deg, var(--bg-start), var(--bg-end));
+      display: grid;
+      place-items: center;
+    }
+
+    .registration-card {
+      width: min(100%, 390px);
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 20px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .registration-card::before,
+    .registration-card::after {
+      content: "";
+      position: absolute;
+      inset: auto;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .registration-card::before {
+      width: 130px;
+      height: 130px;
+      background: rgba(255, 255, 255, 0.08);
+      top: -48px;
+      right: -54px;
+    }
+
+    .registration-card::after {
+      width: 160px;
+      height: 160px;
+      background: rgba(255, 159, 26, 0.08);
+      bottom: -72px;
+      left: -80px;
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.8rem, 3vw, 2.1rem);
+      line-height: 1.1;
+    }
+
+    .intro {
+      margin: 0 0 18px;
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .section {
+      background: var(--panel-bg);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .section-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    .field-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: #f7f4ff;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--input-bg);
+      padding: 12px 13px;
+      font: inherit;
+      color: #1f2340;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      box-shadow: 0 0 0 3px rgba(255, 159, 26, 0.25);
+    }
+
+    input[type="file"] {
+      padding: 10px 12px;
+    }
+
+    input[type="file"]::file-selector-button {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-right: 12px;
+      background: rgba(93, 109, 224, 0.14);
+      color: #27306b;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .button {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font: inherit;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    .button:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .button-submit {
+      background: var(--submit);
+      margin-top: 2px;
+    }
+
+    .button-submit:hover {
+      background: var(--submit-hover);
+    }
+
+    .message {
+      min-height: 22px;
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .message.success {
+      color: #d8ffef;
+    }
+
+    .message.error {
+      color: #ffe3e3;
+    }
+
+    .helper {
+      margin: -4px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 14px;
+      }
+
+      .registration-card {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="registration-card">
+    <div class="card-content">
+      <h1>Hackathon Registration</h1>
+      <p class="intro">Choose total team size first, then fill Member 1 as the leader and the rest as team members.</p>
+
+      <form id="registrationForm" enctype="multipart/form-data">
+        <section class="section">
+          <div class="section-header">
+            <div>
+              <p class="section-title">Team Details</p>
+              <p class="section-subtitle">Basic information about your hackathon entry.</p>
+            </div>
+          </div>
+          <div class="field-grid">
+            <label>
+              Team Name
+              <input type="text" name="team_name" placeholder="Enter your team name" required>
+            </label>
+            <label>
+              Project Title
+              <input type="text" name="project_title" placeholder="Enter your project title" required>
+            </label>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <div>
+              <p class="section-title">Team Size</p>
+              <p class="section-subtitle">Leader is included in this total count.</p>
+            </div>
+          </div>
+          <div class="field-grid">
+            <label>
+              Total Members
+              <select id="teamSize" name="team_size" required>
+                <option value="2">2 Members</option>
+                <option value="3">3 Members</option>
+                <option value="4">4 Members</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <div id="membersContainer"></div>
+
+        <button type="submit" id="submitButton" class="button button-submit">Register Team</button>
+
+        <p class="helper">Supported resume formats: PDF, DOC, DOCX.</p>
+        <p id="message" class="message" aria-live="polite"></p>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:5000";
+    const MIN_TEAM_SIZE = 2;
+    const MAX_TEAM_SIZE = 4;
+
+    const form = document.getElementById("registrationForm");
+    const membersContainer = document.getElementById("membersContainer");
+    const teamSizeSelect = document.getElementById("teamSize");
+    const submitButton = document.getElementById("submitButton");
+    const message = document.getElementById("message");
+
+    function setMessage(text, type) {
+      message.textContent = text;
+      message.className = "message";
+      if (type) {
+        message.classList.add(type);
+      }
+    }
+
+    function getTeamSize() {
+      return Number(teamSizeSelect.value);
+    }
+
+    function participantCardMarkup(memberNumber) {
+      const isLeader = memberNumber === 1;
+      const sectionTitle = isLeader ? "Member 1 (Leader)" : `Member ${memberNumber}`;
+      const sectionSubtitle = isLeader
+        ? "This participant will be treated as the team leader."
+        : "Additional participant details.";
+      const nameField = isLeader ? "leader_name" : "member_name[]";
+      const uidField = isLeader ? "leader_uid" : "member_uid[]";
+      const streamField = isLeader ? "leader_stream" : "member_stream[]";
+      const resumeField = isLeader ? "leader_resume" : "member_resume[]";
+
+      return `
+        <section class="section member-card">
+          <div class="section-header">
+            <div>
+              <p class="section-title">${sectionTitle}</p>
+              <p class="section-subtitle">${sectionSubtitle}</p>
+            </div>
+          </div>
+          <div class="field-grid">
+            <label>
+              Name
+              <input type="text" name="${nameField}" placeholder="Enter name" required>
+            </label>
+            <label>
+              UID
+              <input type="text" name="${uidField}" placeholder="Enter UID" required>
+            </label>
+            <label>
+              Stream
+              <input type="text" name="${streamField}" placeholder="Enter stream" required>
+            </label>
+            <label>
+              Resume
+              <input type="file" name="${resumeField}" accept=".pdf,.doc,.docx" required>
+            </label>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderParticipants() {
+      const count = getTeamSize();
+      membersContainer.innerHTML = Array.from(
+        { length: count },
+        (_, index) => participantCardMarkup(index + 1)
+      ).join("");
+      setMessage("");
+    }
+
+    teamSizeSelect.addEventListener("change", renderParticipants);
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const teamSize = getTeamSize();
+      if (teamSize < MIN_TEAM_SIZE || teamSize > MAX_TEAM_SIZE) {
+        setMessage("Please select a valid team size.", "error");
+        return;
+      }
+
+      setMessage("Submitting your registration...", "");
+      submitButton.disabled = true;
+
+      try {
+        const formData = new FormData(form);
+        const response = await fetch(`${API_BASE}/register`, {
+          method: "POST",
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Unable to register team right now.");
+        }
+
+        form.reset();
+        teamSizeSelect.value = "2";
+        renderParticipants();
+        setMessage(data.message || "Registration successful.", "success");
+      } catch (error) {
+        setMessage(error.message, "error");
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+
+    renderParticipants();
+  </script>
+</body>
+</html>
